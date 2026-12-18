@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kuvendi 2 – Seancë e Jashtëzakonshme</title>
+<meta name="description" content="Seancë e Jashtëzakonshme, niveli 2: më i vështirë, më i madh, më i profetizuar. Kopjë e përmirësuar e lojës së arben lezi.">
+<link rel="icon" href="assets/ui/favicon.png" type="image/png" sizes="32x32">
+<meta name="theme-color" content="#0b0d26">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/game.css">
+<style>
+/* Kuvendi 2 extras: level picker, best score, version tag. */
+#ver { display: inline-block; margin-left: .4em; padding: .15em .6em; background: var(--red); color: #fff; font-size: .32em; letter-spacing: .15em; vertical-align: middle; }
+#loading h1 { position: relative; }
+#loading h1 small { display: none; }
+</style>
+</head>
+<body data-scene="loading">
+
+<main id="stage">
+  <canvas id="game" width="1672" height="941" aria-label="Salla e Kuvendit"></canvas>
+  <div id="banner" role="status"></div>
+  <div id="prompt"></div>
+  <div id="stick"></div>
+</main>
+
+<header id="hud">
+  <div class="h-left">
+    <img id="hud-face" alt="" width="64" height="64">
+    <div class="h-who">
+      <b id="hud-name"></b>
+      <span id="hud-hearts" aria-label="Jetët"><i></i><i></i><i></i></span>
+      <span id="hud-energy" class="meter" aria-label="Energjia"></span>
+    </div>
+  </div>
+  <div class="h-mid">
+    <span class="h-title">SEANCË E JASHTËZAKONSHME</span>
+    <b id="hud-time">01:00</b>
+  </div>
+  <div class="h-right">
+    <div class="h-pts"><small>PIKËT</small><b id="hud-score">000000</b></div>
+    <b id="hud-combo" data-m="1">×1</b>
+    <div class="h-chaos"><small>KAOSI</small><span id="hud-chaos" class="meter"></span></div>
+    <div class="h-btns">
+      <button class="sq btn-mute" aria-label="Zëri" aria-pressed="false"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/><path class="wave" d="M7 4h1v4H7zM9 2h1v8H9z"/><path class="mute" d="M7 4h1v1H7zM8 5h1v2H8zM9 4h1v1H9zM7 7h1v1H7zM9 7h1v1H9z"/></svg></button>
+      <button class="sq" id="btn-pause" aria-label="Pauzë"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M2 2h3v8H2zM7 2h3v8H7z"/></svg></button>
+    </div>
+  </div>
+</header>
+<div id="pad"><div><p class="turn">RROTULLO EKRANIN PËR EKSPERIENCË MË TË MIRË</p><p>Rrëshqit për të lëvizur<br>Trokit për shuplakë</p></div></div>
+<button id="btn-special" aria-label="Lëvizja speciale"><img src="assets/ui/star.png" alt="" draggable="false"></button>
+
+<section id="loading" class="screen on">
+  <div class="sheet">
+    <img class="arms" src="assets/ui/arms.png" alt="Stema e Republikës së Kosovës" width="39" height="45">
+    <h1>KUVENDI I KOSOVËS <small id="ver">NIVELI 2</small></h1>
+    <h2>SEANCË E JASHTËZAKONSHME</h2>
+    <div class="slot">
+      <div class="loadbox"><div id="bar"></div><span id="pct">0%</span></div>
+      <button id="btn-start" class="btn gold">FILLO LOJËN</button>
+    </div>
+    <p class="by">KOPI E PËRMIRËSUAR<small>BAZUAR NË LOJËN E ARBEN LEZI – KUVENDI.FIT</small></p>
+    <p class="turn">RROTULLO EKRANIN PËR EKSPERIENCË MË TË MIRË</p>
+    <p id="hint" hidden>Prek ekranin për muzikë</p>
+  </div>
+</section>
+
+<section id="select" class="screen">
+  <div class="sheet">
+    <h2 class="head">ZGJIDH NIVELIN</h2>
+    <div class="levels" role="radiogroup" aria-label="Zgjidh nivelin">
+      <button class="lvl" data-l="1" role="radio"><b>1</b><small>DEBATE E THETHSE<br>60 SEK – 1:00</small></button>
+      <button class="lvl sel" data-l="2" role="radio"><b>2</b><small>SEANCE E JASHTËZAKONSHME<br>90 SEK – 1:30</small></button>
+      <button class="lvl" data-l="3" role="radio"><b>3</b><small>DEBATE E RËNDE<br>120 SEK – 2:00</small></button>
+    </div>
+    <h2 class="head">ZGJIDH DEPUTETIN</h2>
+    <div class="cards" role="radiogroup" aria-label="Zgjidh deputetin">
+      <button class="card" data-id="ramush" role="radio">
+        <span class="fig"><i style="--img:url(../assets/characters/ramush/select.webp)"></i><i class="top" style="--img:url(../assets/characters/ramush/select.webp)"></i></span>
+        <span class="info">
+          <strong>RAMUSH<br>HARADINAJ</strong>
+          <span class="stat">Forca<em style="--v:.95"></em><u>95</u></span>
+          <span class="stat">Shpejtësia<em style="--v:.65"></em><u>65</u></span>
+          <span class="stat">Energjia<em style="--v:.90"></em><u>90</u></span>
+          <span class="sp">Speciale<b>Shuplaka e dyfishtë</b></span>
+        </span>
+      </button>
+      <button class="card" data-id="beke" role="radio">
+        <span class="fig"><i style="--img:url(../assets/characters/beke/select.webp)"></i><i class="top" style="--img:url(../assets/characters/beke/select.webp)"></i></span>
+        <span class="info">
+          <strong>BEKË<br>BERISHA</strong>
+          <span class="stat">Forca<em style="--v:.80"></em><u>80</u></span>
+          <span class="stat">Shpejtësia<em style="--v:.90"></em><u>90</u></span>
+          <span class="stat">Energjia<em style="--v:.75"></em><u>75</u></span>
+          <span class="sp">Speciale<b>Shuplaka turbo</b></span>
+        </span>
+      </button>
+    </div>
+    <div class="foot">
+      <p class="how kb"><kbd>WASD</kbd> / <kbd>SHIGJETAT</kbd> lëviz <kbd>SPACE</kbd> shuplakë <kbd>SHIFT</kbd> speciale</p>
+      <p class="how tc">Rrëshqit gishtin për të lëvizur. Trokit për shuplakë. Ylli është lëvizja speciale.</p>
+      <button id="btn-go" class="btn gold">FILLON SEANCA</button>
+    </div>
+    <p class="note">Kjo lojë është një parodi satirike. Ngjarjet, dialogët dhe mekanikat e lojës janë fiktive dhe kanë qëllim vetëm argëtimin. Kopjimi bëhet me mirësjellje — i tërë krediti i kodi burimor i kalon Arben Lezi (kuvendi.fit).</p>
+  </div>
+</section>
+
+<section id="pause" class="screen dim">
+  <div class="sheet panel small">
+    <h2 class="head">PAUZË</h2>
+    <div class="vol" id="vol-music"><span>Muzika</span><button data-d="-1" aria-label="Ul muzikën">−</button><em></em><button data-d="1" aria-label="Ngri muzikën">+</button></div>
+    <div class="vol" id="vol-sfx"><span>Efektet</span><button data-d="-1" aria-label="Ul efektet">−</button><em></em><button data-d="1" aria-label="Ngri efektet">+</button></div>
+    <button id="btn-resume" class="btn gold">VAZHDO</button>
+    <button id="btn-quit" class="btn">DIL NGA SEANCA</button>
+  </div>
+</section>
+
+<section id="end" class="screen dim">
+  <div class="sheet panel">
+    <h2 class="head">SEANCA KA PËRFUNDUAR</h2>
+    <div class="result">
+      <div class="who"><img id="end-portrait" alt="" width="112" height="112"><b id="end-name"></b><small id="end-how"></small></div>
+      <div class="sums">
+        <span class="rank" id="end-title"></span>
+        <b class="big" id="end-score">0</b><small class="lab">PIKË</small>
+        <dl>
+          <div><dt>Shuplaka të suksesshme</dt><dd id="end-slaps"></dd></div>
+          <div><dt>Kombo më e lartë</dt><dd id="end-combo"></dd></div>
+          <div><dt>Koha e mbijetuar</dt><dd id="end-time"></dd></div>
+          <div><dt>Arratisje nga sigurimi</dt><dd id="end-esc"></dd></div>
+          <div><dt>Pikë rekordesh</dt><dd id="end-best">0</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="acts">
+      <button id="btn-again" class="btn gold">LUAJ PËRSËRI</button>
+      <button id="btn-other" class="btn">ZGJIDH DEPUTET TJETËR</button>
+      <button id="btn-share" class="btn">SHPËRNDAJE LOJËN</button>
+    </div>
+    <p class="by">Kuvendi 2 – kopje e përmirësuar e lojës së Arben Lezi</p>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+<noscript>Kjo lojë kërkon JavaScript.</noscript>
+
+<script src="js/atlas.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/input.js"></script>
+<script src="js/collision.js"></script>
+<script src="js/voices.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/player.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/security.js"></script>
+<script src="js/officials.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/scenes/play.js"></script>
+<script src="js/scenes/menus.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
